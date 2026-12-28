@@ -1,9 +1,11 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CrApiService } from '../../api/cr-api.service';
 import { SessionService } from '../../session/session.service';
 import { CrStatus, CrSummary } from '../../models/cr.models';
 import { idle, loading, ViewState } from '../../common/view-state';
+import { OnChanges } from '@angular/core';
+import { CrStatusUpdated } from '../../common/types';
 
 /**
  * Change Request LIST page. Loads the caller's CRs and renders loading / loaded / empty / error
@@ -16,7 +18,8 @@ import { idle, loading, ViewState } from '../../common/view-state';
 	imports: [CommonModule],
 	templateUrl: './cr-list.component.html',
 })
-export class CrListComponent implements OnInit {
+export class CrListComponent implements OnChanges {
+  @Input() crStatusChanged!: CrStatusUpdated | null;
 	@Output() select = new EventEmitter<string>();
 
 	state: ViewState<CrSummary[]> = idle();
@@ -25,8 +28,22 @@ export class CrListComponent implements OnInit {
 
 	constructor(private readonly api: CrApiService, private readonly session: SessionService) {}
 
-	ngOnInit(): void {
-		void this.load();
+
+	ngOnChanges(): void {
+    if (this.crStatusChanged == null) {
+      void this.load();
+    } else {
+      this.state.data = this.state.data.map((summary) => {
+        if (summary.id !== this.crStatusChanged.id) {
+          return summary;
+        } else {
+          return {
+            ...summary,
+            status: this.crStatusChanged.status
+          }
+        }
+      })
+		}
 	}
 
 	async load(): Promise<void> {

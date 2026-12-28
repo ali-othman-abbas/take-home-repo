@@ -4,6 +4,7 @@ import { CrListComponent } from '../components/cr-list/cr-list.component';
 import { CrDetailComponent } from '../components/cr-detail/cr-detail.component';
 import { SessionService } from '../session/session.service';
 import { users } from '../api/fixtures';
+import { CrStatusUpdated } from '../common/types';
 
 /**
  * Demo app shell that hosts the list + detail screens so you can click through the UI in a browser
@@ -21,6 +22,7 @@ import { users } from '../api/fixtures';
 export class AppComponent {
 	readonly users = users;
 	readonly userKeys = Object.keys(users);
+	updatedStatus: CrStatusUpdated | null = null
 	selectedId: string | null = 'CR-1';
 	show = true;
 
@@ -28,11 +30,19 @@ export class AppComponent {
 
 	switchUser(key: string): void {
 		this.session.user = users[key];
+		this.updatedStatus = null
 		this.reload();
 	}
 
 	onSelect(id: string): void {
 		this.selectedId = id;
+	}
+
+  onCrStatusChange({id, status}: CrStatusUpdated) {
+    this.updatedStatus = {
+      id,
+      status,
+    }
 	}
 
 	/** Destroy + recreate the panes so they re-load as the newly selected user. */
