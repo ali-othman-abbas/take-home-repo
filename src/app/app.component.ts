@@ -23,14 +23,15 @@ export class AppComponent {
 	readonly users = users;
 	readonly userKeys = Object.keys(users);
 	updatedStatus: CrStatusUpdated | null = null
-	selectedId: string | null = 'CR-1';
+	selectedId: string | null = null;
 	show = true;
 
 	constructor(public readonly session: SessionService) {}
 
 	switchUser(key: string): void {
 		this.session.user = users[key];
-		this.updatedStatus = null
+    this.updatedStatus = null;
+    this.selectedId = null;
 		this.reload();
 	}
 

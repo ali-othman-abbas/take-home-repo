@@ -11,4 +11,5 @@
 <main class="app-layout" *ngIf="show">
 	<app-cr-list (select)="onSelect($event)" [crStatusChanged]="updatedStatus"></app-cr-list>
 	<app-cr-detail *ngIf="selectedId" [id]="selectedId" (crStatusChanged)="onCrStatusChange($event)"></app-cr-detail>
+	<p *ngIf="!selectedId">select a change request</p>
 </main>
