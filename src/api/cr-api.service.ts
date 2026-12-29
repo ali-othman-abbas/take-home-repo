@@ -20,6 +20,10 @@ export class CrApiService {
 	failNext = false;
 
 	private settle<T>(value: T): Promise<T> {
+		return this.settleWith(() => value);
+	}
+
+	private settleWith<T>(createValue: () => T): Promise<T> {
 		return new Promise<T>((resolve, reject) => {
 			setTimeout(() => {
 				if (this.failNext) {
@@ -27,7 +31,11 @@ export class CrApiService {
 					reject(new Error('Network error'));
 					return;
 				}
-				resolve(value);
+				try {
+					resolve(createValue());
+				} catch (err) {
+					reject(err);
+				}
 			}, this.latencyMs);
 		});
 	}
@@ -63,8 +71,16 @@ export class CrApiService {
 	private transition(user: ReqUser, id: string, status: CrDetail['status'], action: string, at: string, note?: string): Promise<CrDetail> {
 		const cr = this.detailStore[id];
 		if (!cr || cr.orgCode !== user.orgCode) return this.fail<CrDetail>('Not found');
-		const updated: CrDetail = { ...cr, status, updatedAt: at, audit: [...cr.audit, { action, byUserId: user.id, at, note }] };
-		this.detailStore[id] = updated;
-		return this.settle({ ...updated });
+		return this.settleWith(() => {
+			const current = this.detailStore[id];
+			const updated: CrDetail = {
+				...current,
+				status,
+				updatedAt: at,
+				audit: [...current.audit, { action, byUserId: user.id, at, note }],
+			};
+			this.detailStore[id] = updated;
+			return { ...updated };
+		});
 	}
 }
