@@ -44,4 +44,28 @@ describe('AppComponent additions', () => {
 		) as Element;
 		expect(row.textContent).toContain('APPROVED');
 	});
+
+	it('updates the list row when the selected CR is rejected', async () => {
+		TestBed.configureTestingModule({ imports: [AppComponent] });
+		await TestBed.compileComponents();
+		TestBed.inject(CrApiService).latencyMs = 0;
+
+		const fixture = TestBed.createComponent(AppComponent);
+		fixture.detectChanges();
+		await flush(); // load list
+		const list = fixture.debugElement.query(By.directive(CrListComponent)).componentInstance as CrListComponent;
+		list.select.emit('CR-1');
+		fixture.detectChanges();
+		await flush(); // load selected detail
+
+		const detail = fixture.debugElement.query(By.directive(CrDetailComponent)).componentInstance as CrDetailComponent;
+		detail.rejectControl.setValue('Insufficient supporting details');
+		await detail.reject();
+		fixture.detectChanges();
+
+		const row = Array.from(fixture.nativeElement.querySelectorAll('.cr-list__row')).find((element: Element) =>
+			element.textContent.includes('CR-1'),
+		) as Element;
+		expect(row.textContent).toContain('REJECTED');
+	});
 });
