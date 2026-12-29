@@ -13,7 +13,8 @@ async function render(user: ReqUser): Promise<ComponentFixture<CrListComponent>>
 	});
 	await TestBed.compileComponents();
 	const fixture = TestBed.createComponent(CrListComponent);
-	fixture.detectChanges(); // ngOnInit -> load()
+	fixture.componentRef.setInput('crStatusChanged', null);
+	fixture.detectChanges(); // ngOnChanges -> load()
 	await flush(); // let the mock API resolve
 	fixture.detectChanges(); // render the loaded/empty state
 	return fixture;
@@ -29,5 +30,18 @@ describe('CrListComponent', () => {
 		const fixture = await render({ id: 'x', orgCode: 'org-empty', policies: ['cr_r_o'] });
 		expect(fixture.nativeElement.querySelector('.cr-list__empty')).not.toBeNull();
 		expect(fixture.nativeElement.querySelector('.cr-list__table')).toBeNull();
+	});
+
+	it('filters the rendered rows by the selected status', async () => {
+		const fixture = await render(users.approver);
+		const filter: HTMLSelectElement = fixture.nativeElement.querySelector('.cr-list__filter');
+
+		filter.value = 'APPLIED';
+		filter.dispatchEvent(new Event('change'));
+		fixture.detectChanges();
+
+		const rows = fixture.nativeElement.querySelectorAll('.cr-list__row');
+		expect(rows).toHaveLength(1);
+		expect(rows[0].textContent).toContain('CR-2');
 	});
 });
