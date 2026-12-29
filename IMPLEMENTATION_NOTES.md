@@ -42,7 +42,7 @@
 
 ## 6. Where I used AI
 
-- I used AI to explore the codebase, understand its structure and the provided APIs, and identify problems and ambiguities. I also asked AI to review my work for possible bugs. I wrote the application logic, component, and template code myself; AI made a small guard adjustment during our test work, which I reviewed.
+- I used AI to explore the codebase, understand its structure and the provided APIs, and identify problems and ambiguities. I also asked AI to review my work for possible bugs. I wrote the application logic, component, and template code myself.
 - AI helped write tests for the added features and bug fixes. I reviewed the tests to make sure I understood and agreed with their behavior.
 - I also used AI to gather information for these implementation notes and proofread my draft. I fact-checked information from AI before including it.
 
