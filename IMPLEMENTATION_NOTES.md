@@ -28,7 +28,7 @@
 
 ## 4. Testing strategy
 
-- There are 21 tests in total, 14 of them new. The only pure tests are for `diffCompute()`; the rest check list filtering, timeline ordering, action permissions, action success and failure, rejection validation, duplicate submissions, and visible action errors. `MsLatency` and `failNext` are set at runtime to check handling of various loading and error states. There are also tests to check whether the CR list updates after approval or rejection.
+- There are 22 tests in total, 15 of them new. The only pure tests are for `diffCompute()`; the rest check list filtering, timeline ordering, action permissions, action success and failure, rejection validation, duplicate submissions, and visible action errors. `MsLatency` and `failNext` are set at runtime to check handling of various loading and error states. There are also tests to check whether the CR list updates after approval or rejection.
 - Due to time constraints, I did not write detailed tests for failures that might occur when switching users. I repeatedly tried switching users by hand and did not encounter any failures.
 
 ## 5. Assumptions
