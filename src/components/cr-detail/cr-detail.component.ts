@@ -89,7 +89,16 @@ export class CrDetailComponent implements  OnChanges {
 
 	async approve(): Promise<void> {
 		// TODO: perform the approve action through the API and reflect the outcome in the view. (done)
+		// just in case of a double submit somehow
+    if (this.submitting) {
+      return
+		}
 		this.actionError = null
+		// just in case
+		if (!this.canApprove) {
+		  this.actionError = "you don't have permission to approve"
+      return
+		}
     this.submitting = true;
     try {
       const updated = await this.api.approve(this.session.user, this.id, new Date().toISOString());
@@ -107,6 +116,16 @@ export class CrDetailComponent implements  OnChanges {
 	async reject(): Promise<void> {
 		// TODO: require a valid rejectControl, then perform the reject action through the API and
 		//       reflect the outcome in the view. (done)
+		// just in case of a double submit somehow
+    if (this.submitting) {
+      return
+		}
+		this.actionError = null
+		// just in case
+		if (!this.canReject) {
+      this.actionError = "you don't have permission to reject"
+      return
+		}
 		if (this.rejectControl.value.trim() === '') {
       this.actionError = 'spaces as a rejection reason are not allowed'
       return;
